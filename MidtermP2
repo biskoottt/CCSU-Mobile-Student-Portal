@@ -1,0 +1,133 @@
+from tkinter import *
+from PIL import ImageTk, Image
+import pandas as pd
+
+main_window = Tk()
+main_window.title('CCSU Mobile App')
+main_window.geometry("600x580")
+main_window.resizable(0, 0)
+main_window.configure(bg='light blue')
+
+raw_img = Image.open('logo1.PNG')
+
+try:
+    raw_img = raw_img.resize((110, 110), Image.Resampling.LANCZOS)
+except AttributeError:
+    raw_img = raw_img.resize((110, 110), Image.ANTIALIAS)
+
+raw_img = raw_img.convert("RGBA")
+pixel_list = raw_img.getdata()
+
+fresh_pixels = []
+for pixel in pixel_list:
+    if pixel[:3] == (255, 255, 255):
+        fresh_pixels.append((255, 255, 255, 0))
+    else:
+        fresh_pixels.append(pixel)
+
+raw_img.putdata(fresh_pixels)
+raw_img.save("transparent_logo.png")
+
+ccsu_logo = Image.open("transparent_logo.png")
+logo_img = ImageTk.PhotoImage(final_logo)
+logo_display = Label(main_window, image=logo_img, bg='light blue')
+logo_display.place(x=240, y=5)
+
+title_label = Label(main_window, text="CCSU Student Portal",
+                    font=("Arial", 14, "bold"),
+                    bg="light blue", fg="#1a1a6e")
+title_label.place(x=195, y=120)
+
+exam_data = pd.read_csv("examfile.csv")
+
+display_label = Label(main_window, justify="left", bg="light blue",
+                     anchor="w", font=("Arial", 10))
+display_label.place(x=130, y=310)
+
+welcome_msg = Label(main_window,
+                    text="Click a button above to view information.",
+                    font=("Arial", 10, "italic"),
+                    bg="light blue", fg="gray")
+welcome_msg.place(x=150, y=310)
+
+
+def show_calendar():
+    welcome_msg.place_forget()
+    df = pd.DataFrame(exam_data, columns=['CalendarDate'])
+    rows = df[~df['CalendarDate'].isnull()]
+    display_label.config(text=rows.to_string(index=False), bg="light blue")
+
+def show_buildings():
+    welcome_msg.place_forget()
+    df = pd.DataFrame(exam_data, columns=['Buildings'])
+    rows = df[~df['Buildings'].isnull()]
+    display_label.config(text=rows.to_string(index=False), bg="light blue")
+
+def show_faculty():
+    welcome_msg.place_forget()
+    df = pd.DataFrame(exam_data, columns=['FacultyName'])
+    rows = df[~df['FacultyName'].isnull()]
+    display_label.config(text=rows.to_string(index=False), bg="light blue")
+
+def show_business():
+    welcome_msg.place_forget()
+    departments = (
+        "School of Business Departments:\n\n"
+        "  - Accounting\n"
+        "  - Finance\n"
+        "  - Management & Organization\n"
+        "  - Marketing\n"
+        "  - Management Information Systems (MIS)\n"
+        "  - Business Analytics"
+    )
+    display_label.config(text=departments, bg="light blue")
+
+def show_mis():
+    welcome_msg.place_forget()
+    courses = (
+        "MIS Department Course Offerings:\n\n"
+        "  - Intro to MIS\n"
+        "  - Database Management\n"
+        "  - Systems Analysis & Design\n"
+        "  - Business Analytics / Data Visualization\n"
+        "  - Network and Information Security\n"
+        "  - Project Management\n"
+        "  - Python for Data Programming"
+    )
+    display_label.config(text=courses, bg="light blue")
+
+def clear_display():
+    display_label.config(text="")
+    welcome_msg.place(x=150, y=310)
+
+btn_calendar = Button(main_window, text='Calendar',
+                      command=show_calendar,
+                      bg='light green', width=10)
+btn_calendar.place(x=60, y=170)
+
+btn_buildings = Button(main_window, text='Buildings',
+                       command=show_buildings,
+                       bg='light green', width=10)
+btn_buildings.place(x=230, y=170)
+
+btn_faculty = Button(main_window, text='Faculty',
+                     command=show_faculty,
+                     bg='light green', width=10)
+btn_faculty.place(x=400, y=170)
+
+btn_business = Button(main_window, text='School of Business',
+                      command=show_business,
+                      bg='steel blue', fg='white', width=18)
+btn_business.place(x=80, y=230)
+
+btn_mis = Button(main_window, text='MIS Department',
+                 command=show_mis,
+                 bg='steel blue', fg='white', width=18)
+btn_mis.place(x=330, y=230)
+
+btn_clear = Button(main_window, text='Clear',
+                   command=clear_display,
+                   bg='#ffcccc', width=10)
+btn_clear.place(x=480, y=530)
+
+main_window.mainloop()
